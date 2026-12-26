@@ -1,0 +1,40 @@
+
+name: ANGOLA Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build ANGOLA APK
+    runs-on: ubuntu-latest
+
+    container:
+      image: barichello/godot-ci:4.4.1
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Check project
+        run: |
+          ls -la
+          test -f project.godot
+
+      - name: Build Android APK
+        run: |
+          mkdir -p build
+          godot --headless \
+            --path . \
+            --export-debug "Android" \
+            build/ANGOLA.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANGOLA-Android-APK
+          path: build/ANGOLA.apk
+          if-no-files-found: error
